@@ -2,7 +2,7 @@
 
 A **developer-focused CLI tool** that dynamically analyzes Git repositories and automatically generates **human-readable commit summaries** along with **commit tags** such as *Feature*, *Bugfix*, *Docs*, *Test*, and *Refactor*.
 
-This project is developed as part of a **B.Tech Capstone Project** and demonstrates practical application of **Git automation, rule-based NLP, and CLI tool engineering** using only **free and open-source technologies**.
+This project is developed as part of a **B.Sc Design & Computing Capstone Project** and demonstrates practical application of **Git automation, rule-based NLP, and CLI tool engineering** using only **free and open-source technologies**.
 
 ---
 
@@ -201,7 +201,7 @@ git-commit-summarizer/
 
 ## 🎓 Academic Context
 
-This project is developed as part of a B.Tech Capstone Project and demonstrates:
+This project is developed as part of a B.Sc Design & Computing Capstone Project and demonstrates:
 - Practical understanding of Git internals
 - Application of NLP concepts without paid APIs
 - CLI tool development
@@ -218,5 +218,5 @@ MIT License — free to use, modify, and distribute.
 ## 👨‍💻 Author
 
 Vaibhav Saini  
-B.Tech Computer Science  
+B.Sc Design & Computing
 Capstone Project
