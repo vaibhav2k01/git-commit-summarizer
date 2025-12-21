@@ -8,6 +8,7 @@ const {
   getLastCommitDiff,
   getStagedDiff,
   getMultipleCommitDiffs,
+  getSpecificCommitDiff,
 } = require("./git");
 const { summarizeDiff } = require("./summarizer");
 const { tagCommit } = require("./tagger");
@@ -20,6 +21,7 @@ program
   .option("--staged", "Summarize staged changes")
   .option("--all", "Summarize last 5 commits")
   .option("--json", "Output in JSON format")
+  .option("-c, --commit <hash>", "Summarize a specific commit by hash")
   .parse(process.argv);
 
 (async () => {
@@ -32,9 +34,22 @@ program
     const options = program.opts();
     let results = [];
 
-    if (options.all) {
+    if (options.commit) {
+      const diff = await getSpecificCommitDiff(options.commit);
+
+      if (!diff || diff.trim().length === 0) {
+        console.log(chalk.yellow("⚠️ No changes found for this commit."));
+        process.exit(0);
+      }
+
+      results.push({
+        commit: options.commit,
+        summary: summarizeDiff(diff),
+        tag: tagCommit(diff),
+      });
+    } else if (options.all) {
       const commits = await getMultipleCommitDiffs(5);
-      results = commits.map(c => ({
+      results = commits.map((c) => ({
         commit: c.commit,
         summary: summarizeDiff(c.diff),
         tag: tagCommit(c.diff),
@@ -58,14 +73,13 @@ program
     if (options.json) {
       console.log(JSON.stringify(results, null, 2));
     } else {
-      results.forEach(r => {
+      results.forEach((r) => {
         if (r.commit) console.log(chalk.gray(`Commit: ${r.commit}`));
         console.log(chalk.green("📌 Summary:"), r.summary);
         console.log(chalk.blue("🏷️ Tag:"), r.tag);
         console.log("—".repeat(30));
       });
     }
-
   } catch (err) {
     console.log(chalk.red("❌ Error:"), err.message);
   }

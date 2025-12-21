@@ -37,9 +37,18 @@ async function getMultipleCommitDiffs(count = 5) {
   return diffs;
 }
 
+async function getSpecificCommitDiff(commitHash) {
+  try {
+    return await git.diff([`${commitHash}~1`, commitHash]);
+  } catch (err) {
+    throw new Error("Invalid commit hash or commit not found.");
+  }
+}
+
 module.exports = {
   isGitRepo,
   getLastCommitDiff,
   getStagedDiff,
   getMultipleCommitDiffs,
+  getSpecificCommitDiff,
 };

@@ -117,6 +117,13 @@ git-summarize --json
 git-summarize --all --json
 ```
 
+### 6️⃣ Summarize Specific Commit
+```bash
+git-summarize --commit <commit-sha>
+```
+
+Use the `--commit` flag to generate a summary and tag for a specific commit SHA.
+
 ---
 
 ## 🖥️ Sample Output
