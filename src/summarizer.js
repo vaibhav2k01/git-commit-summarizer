@@ -1,3 +1,12 @@
+function isDocumentationOnly(files) {
+  return files.every(
+    (file) =>
+      file.toLowerCase().endsWith(".md") ||
+      file.toLowerCase().includes("readme") ||
+      file.toLowerCase().includes("docs")
+  );
+}
+
 function extractFiles(diff) {
   const fileRegex = /diff --git a\/(.+?) b\/(.+)/g;
   const files = new Set();
@@ -31,7 +40,7 @@ function detectIntent(diff) {
   };
 
   for (const [intent, keywords] of Object.entries(intentMap)) {
-    if (keywords.some(k => diff.toLowerCase().includes(k))) {
+    if (keywords.some((k) => diff.toLowerCase().includes(k))) {
       return intent;
     }
   }
@@ -46,6 +55,15 @@ function summarizeDiff(diff) {
 
   const files = extractFiles(diff);
   const changeType = detectChangeType(diff);
+  const fileCount = files.length;
+
+  if (isDocumentationOnly(files)) {
+    if (fileCount === 1) {
+      return `Updated project documentation in ${files[0]} (${changeType}).`;
+    }
+    return `Updated project documentation across ${fileCount} files (${changeType}).`;
+  }
+
   const intent = detectIntent(diff);
 
   const fileCount = files.length;
