@@ -22,7 +22,7 @@ function detectChangeType(diff) {
 
 function detectIntent(diff) {
   const intentMap = {
-    authentication: ["auth", "login", "token", "jwt", "session"],
+    // authentication: ["auth", "login", "token", "jwt", "session"],
     bugfix: ["fix", "bug", "error", "issue"],
     testing: ["test", "spec", "jest"],
     documentation: ["readme", "docs"],
