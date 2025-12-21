@@ -1,6 +1,9 @@
 {
-  "name": "git-commit-summarizer",
+  "name": "git-summarize",
   "version": "1.0.0",
+  "bin": {
+    "git-summarize": "./src/index.js"
+  },
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -12,6 +15,7 @@
   "type": "commonjs",
   "dependencies": {
     "chalk": "^5.6.2",
+    "commander": "^14.0.2",
     "simple-git": "^3.30.0"
   }
 }
