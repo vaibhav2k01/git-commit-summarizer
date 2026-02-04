@@ -25,16 +25,22 @@ async function getStagedDiff() {
 
 async function getMultipleCommitDiffs(count = 5) {
   const log = await git.log({ maxCount: count + 1 });
-  const diffs = [];
-
+  
+  // Parallel processing - fetch all diffs concurrently
+  const diffPromises = [];
+  
   for (let i = 0; i < log.all.length - 1; i++) {
     const curr = log.all[i];
     const prev = log.all[i + 1];
-    const diff = await git.diff([prev.hash, curr.hash]);
-    diffs.push({ commit: curr.hash, diff });
+    diffPromises.push(
+      git.diff([prev.hash, curr.hash]).then(diff => ({
+        commit: curr.hash,
+        diff
+      }))
+    );
   }
 
-  return diffs;
+  return await Promise.all(diffPromises);
 }
 
 async function getSpecificCommitDiff(commitHash) {

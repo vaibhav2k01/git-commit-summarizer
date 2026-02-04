@@ -13,6 +13,8 @@ const {
 const { summarizeDiff } = require("./summarizer");
 const { tagCommit } = require("./tagger");
 const { aiSummarize, aiTag } = require("./aiSummarizer");
+const { calculateStats } = require("./stats");
+const { formatAsTable, formatSingleResult } = require("./formatter");
 
 const program = new Command();
 
@@ -62,38 +64,48 @@ program
         tag = tagCommit(diff);
       }
 
+      const stats = calculateStats(diff);
+
       results.push({
         commit: options.commit,
         summary: summary,
         tag: tag,
+        stats: stats,
       });
     } else if (options.all) {
       const commits = await getMultipleCommitDiffs(5);
-      results = commits.map((c) => {
-        let summary, tag;
-        if (options.ai) {
-          summary = aiSummarize(c.diff);
-          if (!summary) {
-            console.log(chalk.yellow(`⚠️ AI summarization failed for ${c.commit}, using fallback...`));
+      
+      // Process in parallel for better performance
+      results = await Promise.all(
+        commits.map(async (c) => {
+          let summary, tag;
+          if (options.ai) {
+            summary = aiSummarize(c.diff);
+            if (!summary) {
+              console.log(chalk.yellow(`⚠️ AI summarization failed for ${c.commit.substring(0, 7)}, using fallback...`));
+              summary = summarizeDiff(c.diff);
+            }
+            
+            tag = aiTag(c.diff);
+            if (!tag) {
+              console.log(chalk.yellow(`⚠️ AI tagging failed for ${c.commit.substring(0, 7)}, using fallback...`));
+              tag = tagCommit(c.diff);
+            }
+          } else {
             summary = summarizeDiff(c.diff);
-          }
-          
-          tag = aiTag(c.diff);
-          if (!tag) {
-            console.log(chalk.yellow(`⚠️ AI tagging failed for ${c.commit}, using fallback...`));
             tag = tagCommit(c.diff);
           }
-        } else {
-          summary = summarizeDiff(c.diff);
-          tag = tagCommit(c.diff);
-        }
 
-        return {
-          commit: c.commit,
-          summary: summary,
-          tag: tag,
-        };
-      });
+          const stats = calculateStats(c.diff);
+
+          return {
+            commit: c.commit,
+            summary: summary,
+            tag: tag,
+            stats: stats,
+          };
+        })
+      );
     } else {
       const diff = options.staged
         ? await getStagedDiff()
@@ -122,20 +134,25 @@ program
         tag = tagCommit(diff);
       }
 
+      const stats = calculateStats(diff);
+
       results.push({
         summary: summary,
         tag: tag,
+        stats: stats,
       });
     }
 
     if (options.json) {
       console.log(JSON.stringify(results, null, 2));
+    } else if (options.all) {
+      // Use table format for multiple commits
+      console.log(chalk.bold("\n📊 Commit Summary Table\n"));
+      formatAsTable(results, chalk);
     } else {
+      // Use detailed format for single commit
       results.forEach((r) => {
-        if (r.commit) console.log(chalk.gray(`Commit: ${r.commit}`));
-        console.log(chalk.green("📌 Summary:"), r.summary);
-        console.log(chalk.blue("🏷️ Tag:"), r.tag);
-        console.log("—".repeat(30));
+        formatSingleResult(r, chalk, true);
       });
     }
   } catch (err) {
