@@ -66,7 +66,6 @@ function summarizeDiff(diff) {
 
   const intent = detectIntent(diff);
 
-  const fileCount = files.length;
   const mainFile = files[0];
 
   let summary = "";

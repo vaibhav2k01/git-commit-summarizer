@@ -12,6 +12,7 @@ const {
 } = require("./git");
 const { summarizeDiff } = require("./summarizer");
 const { tagCommit } = require("./tagger");
+const { aiSummarize } = require("./aiSummarizer");
 
 const program = new Command();
 
@@ -22,6 +23,7 @@ program
   .option("--all", "Summarize last 5 commits")
   .option("--json", "Output in JSON format")
   .option("-c, --commit <hash>", "Summarize a specific commit by hash")
+  .option("--ai", "Use AI-based summarization")
   .parse(process.argv);
 
 (async () => {
@@ -42,18 +44,42 @@ program
         process.exit(0);
       }
 
+      let summary;
+      if (options.ai) {
+        summary = aiSummarize(diff);
+        if (!summary) {
+          console.log(chalk.yellow("⚠️ AI summarization failed, using fallback..."));
+          summary = summarizeDiff(diff);
+        }
+      } else {
+        summary = summarizeDiff(diff);
+      }
+
       results.push({
         commit: options.commit,
-        summary: summarizeDiff(diff),
+        summary: summary,
         tag: tagCommit(diff),
       });
     } else if (options.all) {
       const commits = await getMultipleCommitDiffs(5);
-      results = commits.map((c) => ({
-        commit: c.commit,
-        summary: summarizeDiff(c.diff),
-        tag: tagCommit(c.diff),
-      }));
+      results = commits.map((c) => {
+        let summary;
+        if (options.ai) {
+          summary = aiSummarize(c.diff);
+          if (!summary) {
+            console.log(chalk.yellow(`⚠️ AI summarization failed for ${c.commit}, using fallback...`));
+            summary = summarizeDiff(c.diff);
+          }
+        } else {
+          summary = summarizeDiff(c.diff);
+        }
+
+        return {
+          commit: c.commit,
+          summary: summary,
+          tag: tagCommit(c.diff),
+        };
+      });
     } else {
       const diff = options.staged
         ? await getStagedDiff()
@@ -64,8 +90,19 @@ program
         process.exit(0);
       }
 
+      let summary;
+      if (options.ai) {
+        summary = aiSummarize(diff);
+        if (!summary) {
+          console.log(chalk.yellow("⚠️ AI summarization failed, using fallback..."));
+          summary = summarizeDiff(diff);
+        }
+      } else {
+        summary = summarizeDiff(diff);
+      }
+
       results.push({
-        summary: summarizeDiff(diff),
+        summary: summary,
         tag: tagCommit(diff),
       });
     }
