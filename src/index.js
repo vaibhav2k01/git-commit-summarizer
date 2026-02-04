@@ -12,7 +12,7 @@ const {
 } = require("./git");
 const { summarizeDiff } = require("./summarizer");
 const { tagCommit } = require("./tagger");
-const { aiSummarize } = require("./aiSummarizer");
+const { aiSummarize, aiTag } = require("./aiSummarizer");
 
 const program = new Command();
 
@@ -44,40 +44,54 @@ program
         process.exit(0);
       }
 
-      let summary;
+      let summary, tag;
       if (options.ai) {
         summary = aiSummarize(diff);
         if (!summary) {
           console.log(chalk.yellow("⚠️ AI summarization failed, using fallback..."));
           summary = summarizeDiff(diff);
         }
+        
+        tag = aiTag(diff);
+        if (!tag) {
+          console.log(chalk.yellow("⚠️ AI tagging failed, using fallback..."));
+          tag = tagCommit(diff);
+        }
       } else {
         summary = summarizeDiff(diff);
+        tag = tagCommit(diff);
       }
 
       results.push({
         commit: options.commit,
         summary: summary,
-        tag: tagCommit(diff),
+        tag: tag,
       });
     } else if (options.all) {
       const commits = await getMultipleCommitDiffs(5);
       results = commits.map((c) => {
-        let summary;
+        let summary, tag;
         if (options.ai) {
           summary = aiSummarize(c.diff);
           if (!summary) {
             console.log(chalk.yellow(`⚠️ AI summarization failed for ${c.commit}, using fallback...`));
             summary = summarizeDiff(c.diff);
           }
+          
+          tag = aiTag(c.diff);
+          if (!tag) {
+            console.log(chalk.yellow(`⚠️ AI tagging failed for ${c.commit}, using fallback...`));
+            tag = tagCommit(c.diff);
+          }
         } else {
           summary = summarizeDiff(c.diff);
+          tag = tagCommit(c.diff);
         }
 
         return {
           commit: c.commit,
           summary: summary,
-          tag: tagCommit(c.diff),
+          tag: tag,
         };
       });
     } else {
@@ -90,20 +104,27 @@ program
         process.exit(0);
       }
 
-      let summary;
+      let summary, tag;
       if (options.ai) {
         summary = aiSummarize(diff);
         if (!summary) {
           console.log(chalk.yellow("⚠️ AI summarization failed, using fallback..."));
           summary = summarizeDiff(diff);
         }
+        
+        tag = aiTag(diff);
+        if (!tag) {
+          console.log(chalk.yellow("⚠️ AI tagging failed, using fallback..."));
+          tag = tagCommit(diff);
+        }
       } else {
         summary = summarizeDiff(diff);
+        tag = tagCommit(diff);
       }
 
       results.push({
         summary: summary,
-        tag: tagCommit(diff),
+        tag: tag,
       });
     }
 
