@@ -45,12 +45,12 @@ User (CLI Command)
 Git Repository Detection
 │
 ▼
-AI Summarization (Ollama) [Optional]
-│  ├─ Success → Summary
-│  └─ Failure → Fallback to Rule-Based NLPit CLI)
+Git Diff Extraction (simple-git / Git CLI)
 │
 ▼
-Rule-Based NLP Summarization Engine
+AI Summarization (Ollama) [Optional]
+│  ├─ Success → Summary
+│  └─ Failure → Fallback to Rule-Based NLP
 │
 ▼
 Commit Auto-Tagging Module
@@ -63,16 +63,23 @@ Terminal Output / JSON Output
 
 ## 🛠️ Technology Stack
 
-- **Ollama** – Local AI model runner (optional, for AI summarization)
-- **Mistral** – Open-source LLM model (via Ollama)
 - **Node.js** – Core runtime
 - **Git CLI** – Diff extraction
 - **simple-git** – Git command abstraction
 - **commander** – CLI argument parsing
 - **chalk** – Terminal output styling
+- **Ollama** – Local AI model runner (optional, for AI summarization)
+- **Mistral** – Open-source LLM model (via Ollama)
 
 All tools and libraries used are **free and open-source**.
 
+---
+
+## 📦 Installation & Setup
+
+### Prerequisites
+- Node.js (v16+ recommended)
+- Git installed and available in PATH
 - **Ollama** (optional, only for AI summarization)
 
 ### Clone & Install
@@ -92,7 +99,24 @@ To use AI-powered summarization with the `--ai` flag:
 
 ```bash
 # Install Ollama (macOS)
-brewBasic Commands
+brew install ollama
+
+# Start Ollama service
+ollama serve
+
+# Pull the Mistral model (in a new terminal)
+ollama pull mistral
+```
+
+**Note**: AI summarization is optional. The tool works perfectly fine with rule-based summarization, and automatically falls back if AI is unavailable.
+
+---
+
+## 🚀 Usage
+
+Run the command inside any Git repository.
+
+### Basic Commands
 
 #### 1️⃣ Summarize Last Commit (Rule-Based)
 ```bash
@@ -140,19 +164,30 @@ git-summarize --all --json
 - `--json` - Output results in JSON format
 
 **All options work together and can be combined with `--ai` for intelligent summarization!**
-```bash
-git-summarize --all
+
+---
+
+## 🖥️ Sample Output
+
+### Terminal Output
+```
+📌 Summary: Updated authentication-related logic in src/auth.js (modified).
+🏷️ Tag: Feature
 ```
 
-### 4️⃣ Output in JSON Format
-```bash
-git-summarize --json
+### JSON Output
+```json
+[
+  {
+    "summary": "Fixed issues and improved error handling across 3 files (modified).",
+    "tag": "Bugfix"
+  }
+]
 ```
 
-### 5️⃣ Combine Flags
-```bash
-git-summarize --all --json
-```
+---
+
+## 🧠 How Summarization Works
 
 ### AI-Powered Summarization (with `--ai` flag)
 When the `--ai` flag is used:
@@ -172,50 +207,13 @@ This approach ensures:
 - Consistent output
 - Explainable logic
 - 100% offline execution
-- Zero dependencies on external servicesflag to generate a summary and tag for a specific commit SHA.
+- Zero dependencies on external services
 
 ---
 
-## 🖥️ Sample Output
+## 🏷️ Commit Auto-Tagging Logic
 
-```
-📌 Summary: Updated authentication-related logic in src/auth.js (modified).
-🏷️ Tag: Feature
-```
-🤖 AI summarization failure → automatic fallback to rule-based
-- 🔌 Ollama not running → graceful degradation with warning
-- 
-### JSON Output
-```json
-[
-  {
-    "summary": "Fixed issues and improved error handling across 3 files (modified).",
-    "tag": "Bugfix"
-  }
-] # CLI entry point & option handling
-│   ├── git.js           # Git detection & diff extraction
-│   ├── summarizer.js    # Rule-based summarization engine
-│   ├── aiSummarizer.js  # AI-powered summarization (Ollama)
-│   └── tagger.js        # Commit auto-tagging logic
-The summarization engine improves accuracy without using AI by analyzing:
-1. File-level changes (which files were modified)
-2. Change type (added, removed, modified)
-3. Keyword intent detection (auth, fix, test, docs, refactor)
-4. Change scope (single file vs multiple files)
-
-This approach ensures:
-- Consistent output
-- Explainable logic
-- Offline execution
-
----
-
-## 🏷️ Commit Autrule-based NLP techniques
-- Integration of local AI models (Ollama/Mistral)
-- Hybrid approach: AI + rule-based fallback system
-- CLI tool development
-- Software engineering best practices
-- Error handling and graceful degradation rules:
+Tags are assigned using deterministic rules:
 - **Bugfix** → fix, bug, error keywords
 - **Docs** → README, docs
 - **Test** → test, spec
@@ -228,6 +226,8 @@ This approach ensures:
 - ❌ Not a Git repository → user-friendly error
 - ⚠️ No changes detected → safe exit
 - 🛑 First commit scenario handled gracefully
+- 🤖 AI summarization failure → automatic fallback to rule-based
+- 🔌 Ollama not running → graceful degradation with warning
 - 🚫 No raw stack traces shown to users
 
 ---
@@ -238,13 +238,11 @@ This approach ensures:
 git-commit-summarizer/
 │
 ├── src/
-│   ├── index.js        # CLI entry point
-│   ├── git.js          # Git detection & diff extraction
-│   ├── summarizer.js   # Rule-based summarization engine
-│   └── tagger.js       # Commit auto-tagging logic
-│
-├── data/
-│   └── commits.json    # Stored summaries (optional)
+│   ├── index.js         # CLI entry point & option handling
+│   ├── git.js           # Git detection & diff extraction
+│   ├── summarizer.js    # Rule-based summarization engine
+│   ├── aiSummarizer.js  # AI-powered summarization (Ollama)
+│   └── tagger.js        # Commit auto-tagging logic
 │
 ├── package.json
 └── README.md
@@ -256,9 +254,12 @@ git-commit-summarizer/
 
 This project is developed as part of a B.Sc Design & Computing Capstone Project and demonstrates:
 - Practical understanding of Git internals
-- Application of NLP concepts without paid APIs
+- Application of rule-based NLP techniques
+- Integration of local AI models (Ollama/Mistral)
+- Hybrid approach: AI + rule-based fallback system
 - CLI tool development
 - Software engineering best practices
+- Error handling and graceful degradation
 
 ---
 
@@ -271,5 +272,5 @@ MIT License — free to use, modify, and distribute.
 ## 👨‍💻 Author
 
 Vaibhav Saini  
-B.Sc Design & Computing
+B.Sc Design & Computing  
 Capstone Project
